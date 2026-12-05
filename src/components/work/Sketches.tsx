@@ -1,5 +1,6 @@
 import type { SketchName } from "@/lib/work";
 import { cn } from "@/lib/utils";
+import { CompactionLanes, CompactionResults, WatermarkLedger } from "./CompactionWidgets";
 
 // Illustrations of what each tool looks like in use. They are drawn, not
 // screenshots, and every one is labelled as such in its caption.
@@ -273,6 +274,9 @@ const SKETCHES: Record<SketchName, (p: P) => React.ReactNode> = {
     "quickfi-vendor": QuickfiVendor,
     "cu25-chat": Cu25Chat,
     "reckon-check": ReckonCheck,
+    "compaction-lanes": CompactionLanes,
+    "compaction-results": CompactionResults,
+    "watermark-ledger": WatermarkLedger,
 };
 
 export default function Sketch({ name, accent }: { name: SketchName; accent: string }) {
