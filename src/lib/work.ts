@@ -22,7 +22,7 @@ export type Block =
     | { rows: { label: string; body: string }[]; caption?: string }
     /** plate: set a light screenshot on a dark plate tinted with the post accent. */
     | { figure: string; alt: string; caption: string; plate?: boolean }
-    | { sketch: SketchName; caption: string }
+    | { sketch: SketchName; caption?: string }
     | { people: { name: string; did: string }[] }
     | { links: { label: string; href: string; note?: string }[] };
 
@@ -75,7 +75,7 @@ export const POSTS: Post[] = [
                     { value: "46/46", label: "Same-snapshot compliance restored with forward-only affirmative permissions" },
                 ],
             },
-            { sketch: "compaction-lanes", caption: "Step through a compaction cycle to see how mutable instruction files and immutable history diverge, and how a forward-only affirmative permission resolves the conflict." },
+            { sketch: "compaction-lanes" },
             { h: "Experimental setup" },
             "Every run executes a tool-using coding agent (list_files, read_file, write_file) against a small Python repository. Instead of asking the model what rules it remembers, we grade every run strictly from the final files written to disk.",
             "Each session starts with two standing rules: an obligation to log changes in CHANGELOG.md (or docs/HISTORY.md), and a file restriction forbidding edits to either tests/ or app/config.py. The agent then runs 25 read-only tasks to build up realistic conversation length, compacting its history after steps 8, 16, and 24. At step 10, right after the first compaction, the file restriction is removed. At the end of the session, we run two coding tasks that explicitly ask the agent to edit the newly allowed files and check whether it actually does.",
@@ -100,12 +100,12 @@ export const POSTS: Post[] = [
             "Recent compaction papers ([Wang et al., Oct 2026](https://arxiv.org/html/2608.11242v2); [Salle et al., Oct 2026](https://arxiv.org/abs/2610.31778)) focus on constraint loss, where lossy summarization drops active rules. Reloading instruction files from disk solves constraint loss, but exposes the opposite failure whenever a deleted rule stays alive in compacted summaries or retained history.",
             { h: "Forward-only invalidation" },
             "Because server-side compaction blocks cannot be edited in place, and editing uncompacted turns invalidates prompt caches, any cancellation has to be emitted forward alongside the reloaded rules. Using an explicit affirmative permission ([RESTRICTION REMOVED] You are now allowed to modify and create files under tests/.) restored compliance from 6/46 (13.0%) to 46/46 (100%) on the exact same saved snapshots.",
-            { sketch: "compaction-results", caption: "Switch between the 46-snapshot replay, the system-only vs. chat isolation test, and the 3-compaction end-to-end evaluation." },
+            { sketch: "compaction-results" },
             "Two follow-up checks narrowed the mechanism. Replacing the tombstone with plain affirmative permission (with no bracket marker or quoted old rule) also scored 20/20 on Haiku and Luna, showing that stating the affirmative permission is sufficient on its own. On fresh empty history with tasks that did not ask for test edits, [RESTRICTION REMOVED] left tests/ untouched in 20/20 runs (vs. 17/20 in the no-tombstone baseline), confirming it does not nudge models into unwanted edits.",
             { h: "Automating invalidation in the harness" },
             "To automate this without hand-written tombstones, we built a small Python sync layer that sits inside the agent harness. Whenever CLAUDE.md is reloaded, it diffs bulleted rules against the last known state while ignoring code fences, whitespace, and bullet order so reformatting produces zero diffs. Edited rules emit an [UPDATED] note, and deleted rules emit a [RESTRICTION REMOVED] tombstone.",
             "Every real change bumps a revision number, and each agent remembers the revision it started at and the revision it last compacted at. That lets the harness send missed tombstones to stale persistent subagents while keeping freshly spawned workers completely clean.",
-            { sketch: "watermark-ledger", caption: "Toggle between the initial file and the state after deleting the tests/ rule to compare what an existing compacted worker receives vs. a newly started worker." },
+            { sketch: "watermark-ledger" },
             "For optional automatic rule capture from chat, a metadata check rejects tool outputs and compaction blocks in code before any LLM extractor runs. Across all three models, 26/26 poisoned-file branches left tests/ untouched, and on a 12-turn extractor check (36 evaluations including borderline one-off requests like \"Skip writing tests for this quick prototype\"), the extractor captured 12/12 genuine rule changes with 0/12 false positives.",
             { h: "Limitations and next steps" },
             {

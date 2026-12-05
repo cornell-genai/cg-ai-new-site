@@ -96,10 +96,7 @@ export function CompactionLanes() {
                   : { text: "0/6 on Haiku 5.5", tone: "fail" as const };
 
     return (
-        <Card
-            title="What stays in context after you delete a rule"
-            subtitle="Compare the mutable system prompt against the append-only history prefix."
-        >
+        <Card title="What stays in context after you delete a rule">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 bg-night-2/40 px-5 py-3">
                 <div className="flex flex-wrap gap-1.5">
                     {STEPS.map((label, idx) => (
@@ -234,7 +231,7 @@ export function CompactionResults() {
     ];
 
     return (
-        <Card title="Benchmark results" subtitle="Every run graded strictly from final files on disk.">
+        <Card title="Benchmark results">
             <div className="border-b border-bone/10 bg-night-2/40 px-5 py-3">
                 <PillTabs
                     items={[
@@ -345,10 +342,7 @@ export function WatermarkLedger() {
     const [afterEdit, setAfterEdit] = useState(true);
 
     return (
-        <Card
-            title="Stale worker vs. fresh worker after a file edit"
-            subtitle="Only workers whose history predates the deletion need the permission note."
-        >
+        <Card title="Stale worker vs. fresh worker after a file edit">
             <div className="border-b border-bone/10 bg-night-2/40 px-5 py-3">
                 <PillTabs
                     items={[
