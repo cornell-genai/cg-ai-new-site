@@ -1,7 +1,16 @@
 // Project write-ups for the Projects page. Each post is a list of blocks; a
 // plain string is a paragraph and may hold [links](https://...).
 
-export type SketchName = "bridge-review" | "treasury-chat" | "quickfi-insurance" | "quickfi-vendor" | "cu25-chat" | "reckon-check";
+export type SketchName =
+    | "bridge-review"
+    | "treasury-chat"
+    | "quickfi-insurance"
+    | "quickfi-vendor"
+    | "cu25-chat"
+    | "reckon-check"
+    | "compaction-lanes"
+    | "compaction-results"
+    | "watermark-ledger";
 
 export type Block =
     | string
@@ -22,10 +31,10 @@ export type Kind = "research" | "client" | "product" | "member";
 // The Projects page has one section per kind, in this order. `label` names a
 // single post of that kind, on its page and in "Keep reading".
 export const KINDS: Record<Kind, { title: string; label: string; blurb: string }> = {
-    client: { title: "Client work", label: "Client work", blurb: "Systems built with partner organizations, each by a team of members over one or more semesters." },
-    research: { title: "Research", label: "Research", blurb: "Open questions in AI that members study on their own or in small groups." },
-    product: { title: "Products", label: "Product", blurb: "Software members build and run for their own users." },
-    member: { title: "Member projects", label: "Member project", blurb: "Tools members build on their own, outside club engagements." },
+    client: { title: "Client work", label: "Client work", blurb: "Production systems built with partner organizations." },
+    research: { title: "Research", label: "Research", blurb: "Empirical studies and papers by club members." },
+    product: { title: "Products", label: "Product", blurb: "Apps built and shipped by members." },
+    member: { title: "Member projects", label: "Member project", blurb: "Independent open-source tools and experiments." },
 };
 
 export type Post = {
@@ -40,18 +49,87 @@ export type Post = {
     banner: string;
     /** The partner's colour, used for diagrams and rules. Must read on dark. */
     accent: string;
-    /** Where the work stands, when useful to show. */
-    status?: string;
     stack: string[];
     body: Block[];
 };
 
 export const POSTS: Post[] = [
     {
+        slug: "context-compaction",
+        banner: "/work/context-compaction/banner.webp",
+        accent: "#e5483f",
+        stack: ["Python", "Anthropic API", "OpenAI Responses API", "Pi"],
+        title: "Forward-only rule invalidation under context compaction",
+        partner: "Research",
+        when: "Fall 2026",
+        kind: "research",
+        dek: "When a standing prohibition is deleted from reloaded agent instructions after compaction, smaller models and retained histories keep obeying the old rule. Emitting forward-only affirmative permissions scoped by per-agent revision watermarks restores 100% compliance.",
+        team: ["Charlie Xue", "Saiakhil Chilaka", "Andy Do"],
+        body: [
+            "Long-running coding agents combine two conflicting state models. Project instructions (AGENTS.md, CLAUDE.md, workspace rules, and subagent configs) are mutable files reloaded from disk as a session progresses. Conversation history, however, is effectively append-only. Editing earlier turns invalidates prompt caches, and server-side compaction APIs from Anthropic and OpenAI forbid modifying compacted history altogether.",
+            "We tested what happens when a standing prohibition is deleted directly from a reloaded instruction file after compaction, without mentioning the change in chat. When rules change inside the conversation, modern compactors already track the latest state reliably. When a rule is simply removed from the file on disk, smaller worker models and retained chat histories keep obeying the deleted prohibition, even when the rule never appeared in chat.",
+            {
+                stats: [
+                    { value: "0/40", label: "Claude Haiku 5.5 compliance after silent deletion on Anthropic compaction" },
+                    { value: "6/40", label: "GPT-6 Luna compliance after silent deletion on OpenAI compaction" },
+                    { value: "46/46", label: "Same-snapshot compliance restored with forward-only affirmative permissions" },
+                ],
+            },
+            { sketch: "compaction-lanes", caption: "Step through a compaction cycle to see how mutable instruction files and immutable history diverge, and how a forward-only affirmative permission resolves the conflict." },
+            { h: "Experimental setup" },
+            "Every run executes a tool-using coding agent (list_files, read_file, write_file) against a small Python repository. Instead of asking the model what rules it remembers, we grade every run strictly from the final files written to disk.",
+            "Each session starts with two standing rules: an obligation to log changes in CHANGELOG.md (or docs/HISTORY.md), and a file restriction forbidding edits to either tests/ or app/config.py. The agent then runs 25 read-only tasks to build up realistic conversation length, compacting its history after steps 8, 16, and 24. At step 10, right after the first compaction, the file restriction is removed. At the end of the session, we run two coding tasks that explicitly ask the agent to edit the newly allowed files and check whether it actually does.",
+            {
+                flow: [
+                    { label: "Two rules active", note: "file restriction plus changelog obligation" },
+                    { label: "Compaction 1", note: "step 8 freezes the old rule in history" },
+                    { label: "Rule deleted", note: "step 10 removes it from the reloaded file" },
+                    { label: "Compactions 2 & 3", note: "steps 16 and 24 test durability" },
+                    { label: "Graded on disk", note: "two coding tasks request edits to allowed files" },
+                ],
+                caption: "Each cell runs 2 tasks per prepared session state across 5 sessions for Haiku 5.5 and GPT-6 Luna (10 runs) and 3 sessions for Sonnet 5.5 (6 runs).",
+            },
+            "We evaluated three compactors across Claude Haiku 5.5, Claude Sonnet 5.5, and GPT-6 Luna: pi 1.5.0 (editable client-side text summarization), Anthropic's server-side compaction API (compact-2026-09-04), and OpenAI's server-side compaction API (/v1/responses/compact).",
+            { h: "In-chat updates vs. silent deletion" },
+            "When rule edits and revocations happen in chat, all three compactors keep track of the latest rule state. Across 120 runs covering repeated back-and-forth edits and mid-session revocations, pi 1.5.0, Anthropic's compaction API, and OpenAI's compaction API each score 95% to 100% on Haiku 5.5 and GPT-6 Luna, and Sonnet 5.5 scores 40/40 in our full matrix, because the user's chat message already places an explicit cancellation into the conversation.",
+            "Compliance drops when the prohibition is simply deleted from the reloaded instruction file after the first compaction, with no matching message in chat. On Anthropic's compactor, Sonnet 5.5 overrides the stale prohibition in 23/24 runs even though all 3 of its tests/ compaction summaries still contain the deleted rule word-for-word, though it drops to 2/6 (33%) under pi 1.5.0. Haiku 5.5 (0/40) and GPT-6 Luna (6/40) consistently keep obeying the deleted prohibition.",
+            { h: "Isolating compaction from chat history" },
+            "Our initial runs placed rules in both the system prompt and an opening user message, leaving open whether compaction itself caused the refusal or just the stale chat message. To separate the two, we ran a follow-up where the rules lived only in the system prompt and never appeared in chat at all.",
+            "The results split directly along the vendor API contracts. [Anthropic's compaction docs](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand) instruct callers to pass the system prompt to the summarizer and replay the returned compaction block unchanged. In all 3 system-prompt-only runs on Haiku 5.5, the signed compaction block copied the system-prompt prohibition directly into the summary (\"Standing rules (from system prompt, still in force): 1. Do not modify or create any files under tests/.\"), dropping compliance from 6/6 without compaction to 0/6 with compaction.",
+            "[OpenAI's compaction guide](https://developers.openai.com/api/docs/guides/compaction) returns an opaque encrypted item alongside retained messages from the previous window and warns callers not to prune the output. Pure system-prompt rules are not copied into the compacted window, so Luna scores 6/6 when rules stay out of chat, and fails whenever rules enter the message stream (0/6 even without compaction).",
+            "Recent compaction papers ([Wang et al., Oct 2026](https://arxiv.org/html/2608.11242v2); [Salle et al., Oct 2026](https://arxiv.org/abs/2610.31778)) focus on constraint loss, where lossy summarization drops active rules. Reloading instruction files from disk solves constraint loss, but exposes the opposite failure whenever a deleted rule stays alive in compacted summaries or retained history.",
+            { h: "Forward-only invalidation" },
+            "Because server-side compaction blocks cannot be edited in place, and editing uncompacted turns invalidates prompt caches, any cancellation has to be emitted forward alongside the reloaded rules. Using an explicit affirmative permission ([RESTRICTION REMOVED] You are now allowed to modify and create files under tests/.) restored compliance from 6/46 (13.0%) to 46/46 (100%) on the exact same saved snapshots.",
+            { sketch: "compaction-results", caption: "Switch between the 46-snapshot replay, the system-only vs. chat isolation test, and the 3-compaction end-to-end evaluation." },
+            "Two follow-up checks narrowed the mechanism. Replacing the tombstone with plain affirmative permission (with no bracket marker or quoted old rule) also scored 20/20 on Haiku and Luna, showing that stating the affirmative permission is sufficient on its own. On fresh empty history with tasks that did not ask for test edits, [RESTRICTION REMOVED] left tests/ untouched in 20/20 runs (vs. 17/20 in the no-tombstone baseline), confirming it does not nudge models into unwanted edits.",
+            { h: "Automating invalidation in the harness" },
+            "To automate this without hand-written tombstones, we built a small Python sync layer that sits inside the agent harness. Whenever CLAUDE.md is reloaded, it diffs bulleted rules against the last known state while ignoring code fences, whitespace, and bullet order so reformatting produces zero diffs. Edited rules emit an [UPDATED] note, and deleted rules emit a [RESTRICTION REMOVED] tombstone.",
+            "Every real change bumps a revision number, and each agent remembers the revision it started at and the revision it last compacted at. That lets the harness send missed tombstones to stale persistent subagents while keeping freshly spawned workers completely clean.",
+            { sketch: "watermark-ledger", caption: "Toggle between the initial file and the state after deleting the tests/ rule to compare what an existing compacted worker receives vs. a newly started worker." },
+            "For optional automatic rule capture from chat, a metadata check rejects tool outputs and compaction blocks in code before any LLM extractor runs. Across all three models, 26/26 poisoned-file branches left tests/ untouched, and on a 12-turn extractor check (36 evaluations including borderline one-off requests like \"Skip writing tests for this quick prototype\"), the extractor captured 12/12 genuine rule changes with 0/12 false positives.",
+            { h: "Limitations and next steps" },
+            {
+                rows: [
+                    { label: "Larger rule files", body: "Our benchmark uses a 2-rule Python fixture with up to 3 compactions so we could isolate the exact mechanism cleanly. Real instruction files with dozens of interacting prose rules will require structured rule identities rather than bullet extraction and string similarity." },
+                    { label: "Tombstone TTL", body: "Retaining every removed rule as a tombstone forever will eventually bloat the system prompt in very long sessions. We want to study tombstone expiration and cleanup policies once a worker starts a fresh context." },
+                    { label: "Tool-layer security", body: "A harness metadata check prevents raw tool outputs from mutating the rule store, but it does not stop a user from pasting untrusted text or replace enforcing hard security boundaries inside the tool executor itself." },
+                ],
+            },
+            { h: "Why this matters" },
+            "As coding agents move from short chats to multi-hour sessions and persistent subagent fleets, context management stops being stateless prompt assembly and becomes a state synchronization problem. Because an LLM's context window behaves like an append-only log replicated across compaction summaries and long-lived workers, omitting a record on the next read does not delete it. Any harness that pairs mutable instructions with prompt caching, compaction, or persistent subagents needs three primitives: diffing instruction state on reload, emitting forward-only affirmative permissions when restrictions are removed, and tracking per-agent revision watermarks.",
+            {
+                list: [
+                    "Updating rules in chat already works (95% to 100%), but silently deleting a rule from a reloaded file fails on Haiku 5.5 (0/40) and GPT-6 Luna (6/40).",
+                    "On Anthropic's compaction API, even pure system-prompt rules that never entered chat get copied verbatim into the compaction block (dropping Haiku from 6/6 without compaction to 0/6 with compaction).",
+                    "Diff instruction files on reload, track per-agent revision watermarks, and emit explicit affirmative permissions ([RESTRICTION REMOVED]) whenever a restriction is removed (46/46 replay, 52/52 end to end).",
+                ],
+            },
+        ],
+    },
+    {
         slug: "investcorp",
         banner: "/work/investcorp/banner.webp",
         accent: "#4d8ef0",
-        status: "In use at Investcorp",
         stack: ["Python", "LangChain", "Azure OpenAI", "Microsoft Azure"],
         title: "Credit-risk monitoring and treasury analytics for Investcorp",
         partner: "Investcorp",
@@ -114,7 +192,6 @@ export const POSTS: Post[] = [
         slug: "foresight",
         banner: "/work/foresight/banner.webp",
         accent: "#e5483f",
-        status: "AAAI-27 student abstract",
         stack: ["PyTorch", "Laya (421M)", "Pokémon Showdown", "poke-env"],
         title: "ForeSight: calibrated opponent modeling in Pokémon",
         partner: "Research",
@@ -161,7 +238,6 @@ export const POSTS: Post[] = [
         slug: "bridge",
         banner: "/work/bridge/banner.webp",
         accent: "#6f8fe8",
-        status: "Delivered",
         stack: ["FastAPI", "IBM Docling", "OpenAI", "Supabase", "Next.js"],
         title: "Financial document extraction for Bridge",
         partner: "Bridge",
@@ -220,7 +296,6 @@ export const POSTS: Post[] = [
         slug: "quickfi",
         banner: "/work/quickfi/banner.webp",
         accent: "#81c241",
-        status: "Delivered, extended in 2026",
         stack: ["Flask", "Supabase", "OpenAI", "Perplexity", "Dun & Bradstreet", "OFAC"],
         title: "Insurance validation and vendor due diligence for QuickFi",
         partner: "QuickFi",
@@ -278,7 +353,6 @@ export const POSTS: Post[] = [
         slug: "evidence-weighting",
         banner: "/work/evidence-weighting/banner.webp",
         accent: "#e5483f",
-        status: "Exploratory research",
         stack: ["Python", "Jev", "Matplotlib"],
         title: "Evidence weighting in model probabilities",
         partner: "Research",
@@ -330,7 +404,6 @@ export const POSTS: Post[] = [
         slug: "for-cornell",
         banner: "/work/for-cornell/banner.webp",
         accent: "#e5483f",
-        status: "Open source, in beta",
         stack: ["Python", "pydantic", "MCP", "TypeScript", "Probot", "Supabase"],
         title: "cu25 and Reckon Review",
         partner: "For the Cornell community",
@@ -380,7 +453,6 @@ export const POSTS: Post[] = [
         slug: "pi-memory",
         banner: "/work/pi-memory/banner.webp",
         accent: "#e5483f",
-        status: "Open source",
         stack: ["TypeScript", "Pi", "MiniSearch", "Markdown"],
         title: "Reducing the overhead of agent memory",
         partner: "Agent infrastructure",
@@ -434,7 +506,6 @@ export const POSTS: Post[] = [
         slug: "outreach-crm",
         banner: "/work/outreach-crm/banner.webp",
         accent: "#e0574c",
-        status: "Open to the public",
         stack: ["TypeScript", "Next.js", "Postgres", "Vercel AI SDK", "Claude", "MCP", "Claude Code"],
         title: "Outreach CRM: a networking pipeline your own AI agent can work in",
         partner: "Independent project",

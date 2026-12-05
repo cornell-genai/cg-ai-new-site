@@ -17,7 +17,6 @@ function Meta({ post }: { post: Post }) {
     return (
         <p className={`${label} flex flex-wrap gap-x-3 gap-y-1 text-bone-2`}>
             <span className="text-bone/75">{post.when}</span>
-            {post.status && <span>{post.status}</span>}
         </p>
     );
 }
