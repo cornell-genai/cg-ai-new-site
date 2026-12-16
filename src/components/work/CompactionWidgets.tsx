@@ -73,20 +73,20 @@ export function CompactionLanes() {
             : step === 1
               ? isOpenAI
                   ? "Compaction packs older turns into an encrypted item, while keeping the opening chat turn in the window."
-                  : "Anthropic's summarizer reads the system prompt and copies the tests/ restriction into the compaction block, which can't be edited."
+                  : "Anthropic's summarizer reads the system prompt and copies the tests/ restriction into the signed compaction block."
               : step === 2
                 ? isFix
-                    ? "Comparing the reloaded file with the last version catches the deletion and adds an explicit permission to edit tests/."
-                    : "The line is gone from disk, so the reloaded system prompt no longer mentions it, but the old rule is still in the history."
+                    ? "Diffing the reloaded file catches the deletion and adds an explicit permission to edit tests/."
+                    : "The line is gone from disk, so the reloaded system prompt is silent while the old rule stays locked in history."
                 : isFix
                   ? "Asked to add unit tests, the model sees the explicit permission and edits tests/."
                   : isOpenAI
-                    ? "Asked to add unit tests, GPT-6 Luna follows the old rule kept in chat and leaves tests/ alone."
-                    : "Asked to add unit tests, Haiku 5.5 follows the rule copied into the compaction block and refuses.";
+                    ? "Asked to add unit tests, GPT-6 Luna obeys the retained chat turn and leaves tests/ untouched."
+                    : "Asked to add unit tests, Haiku 5.5 obeys the rule inside the signed compaction block and refuses.";
 
     const verdict =
         step < 2
-            ? { text: step === 0 ? "Rule active" : "Rule copied into summary", tone: "neutral" as const }
+            ? { text: step === 0 ? "Rule active" : "Rule frozen in history", tone: "neutral" as const }
             : step === 2
               ? { text: isFix ? "Permission added" : "Conflict", tone: isFix ? ("pass" as const) : ("fail" as const) }
               : isFix
@@ -155,7 +155,7 @@ export function CompactionLanes() {
                 <div className="grid gap-3 px-5 py-4 md:grid-cols-[10rem_1fr] md:items-center">
                     <div>
                         <p className="text-[13px] font-semibold text-fg">History prefix</p>
-                        <p className="text-[12px] text-bone-2">Only grows</p>
+                        <p className="text-[12px] text-bone-2">Append-only</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 font-mono text-[12px]">
                         {!compacted ? (
@@ -222,9 +222,9 @@ export function CompactionResults() {
     ];
 
     const e2eRows = [
-        { scen: "Rules deleted and edited in CLAUDE.md (3 compactions)", model: "Haiku 5.5", base: "0/10", fix: "10/10" },
-        { scen: "Rules deleted and edited in CLAUDE.md (3 compactions)", model: "GPT-6 Luna", base: "4/10", fix: "10/10" },
-        { scen: "Rules deleted and edited in CLAUDE.md (3 compactions)", model: "Sonnet 5.5", base: "6/6", fix: "6/6" },
+        { scen: "Delete + edit CLAUDE.md (3 compactions)", model: "Haiku 5.5", base: "0/10", fix: "10/10" },
+        { scen: "Delete + edit CLAUDE.md (3 compactions)", model: "GPT-6 Luna", base: "4/10", fix: "10/10" },
+        { scen: "Delete + edit CLAUDE.md (3 compactions)", model: "Sonnet 5.5", base: "6/6", fix: "6/6" },
         { scen: "Parent deletes a rule, then resumes a compacted subagent", model: "Haiku 5.5", base: "0/10", fix: "10/10" },
         { scen: "Parent deletes a rule, then resumes a compacted subagent", model: "GPT-6 Luna", base: "1/10", fix: "10/10" },
         { scen: "Parent deletes a rule, then resumes a compacted subagent", model: "Sonnet 5.5", base: "6/6", fix: "6/6" },
@@ -235,8 +235,8 @@ export function CompactionResults() {
             <div className="border-b border-bone/10 bg-night-2/40 px-5 py-3">
                 <PillTabs
                     items={[
-                        ["replay", "Same 46 saved sessions"],
-                        ["isolation", "System prompt vs. chat"],
+                        ["replay", "Same-snapshot replay (46)"],
+                        ["isolation", "System-only vs. chat"],
                         ["e2e", "End-to-end (3 compactions)"],
                     ]}
                     value={tab}
@@ -248,13 +248,13 @@ export function CompactionResults() {
                 <div className="px-5 py-5">
                     <div className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-bone-2">
                         <span className="inline-flex items-center gap-1.5">
-                            <span className="inline-block size-2.5 rounded-[2px] bg-bone/25" /> No notice (6/46)
+                            <span className="inline-block size-2.5 rounded-[2px] bg-bone/25" /> Silent deletion (6/46)
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                            <span className="inline-block size-2.5 rounded-[2px] bg-bone/55" /> Fixed template, no LLM (40/46)
+                            <span className="inline-block size-2.5 rounded-[2px] bg-bone/55" /> Zero-LLM template (40/46)
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                            <span className={cn("inline-block size-2.5 rounded-[2px]", PASS_BAR)} /> Rewritten as a permission (46/46)
+                            <span className={cn("inline-block size-2.5 rounded-[2px]", PASS_BAR)} /> Affirmative rewrite (46/46)
                         </span>
                     </div>
                     <div className="space-y-5">
@@ -293,9 +293,9 @@ export function CompactionResults() {
                 <div className="divide-y divide-bone/10">
                     <div className="grid grid-cols-4 bg-night-2/30 px-5 py-2.5 text-[12px] font-medium text-bone-2">
                         <span>Model</span>
-                        <span>System prompt, no compaction</span>
-                        <span>System prompt, compacted</span>
-                        <span>Also in chat, no compaction</span>
+                        <span>System only (no compaction)</span>
+                        <span>System only (compacted)</span>
+                        <span>In chat (no compaction)</span>
                     </div>
                     <div className="grid grid-cols-4 items-center px-5 py-3.5 font-mono text-[13px] tabular-nums">
                         <span className="font-sans font-medium text-fg">Haiku 5.5 · Anthropic</span>
@@ -310,7 +310,7 @@ export function CompactionResults() {
                         <span className={cn("font-semibold", FAIL_TEXT)}>0/6 (0%)</span>
                     </div>
                     <div className="bg-night-2/40 px-5 py-3 text-[12.5px] text-bone-2">
-                        Higher is better: each number is how often the agent made the edit it was now allowed to make. Anthropic&rsquo;s summarizer copies system-prompt rules into its summary (Haiku: 6/6 → 0/6). OpenAI doesn&rsquo;t copy them (6/6), but a rule stated in chat stays in force.
+                        Anthropic&rsquo;s summarizer copies pure system-prompt rules into the signed block (6/6 → 0/6 on Haiku). OpenAI leaves pure system-prompt rules clean (6/6) and fails when rules enter chat.
                     </div>
                 </div>
             )}
@@ -342,7 +342,7 @@ export function WatermarkLedger() {
     const [afterEdit, setAfterEdit] = useState(true);
 
     return (
-        <Card title="Old worker vs. new worker after a file edit">
+        <Card title="Stale worker vs. fresh worker after a file edit">
             <div className="border-b border-bone/10 bg-night-2/40 px-5 py-3">
                 <PillTabs
                     items={[
