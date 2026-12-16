@@ -49,7 +49,7 @@ export type Post = {
     banner: string;
     /** The partner's colour, used for diagrams and rules. Must read on dark. */
     accent: string;
-    stack: string[];
+    stack?: string[];
     body: Block[];
 };
 
@@ -58,7 +58,6 @@ export const POSTS: Post[] = [
         slug: "context-compaction",
         banner: "/work/context-compaction/banner.webp",
         accent: "#e5483f",
-        stack: ["Python", "Anthropic API", "OpenAI Responses API", "Pi"],
         title: "Forward-only rule invalidation under context compaction",
         partner: "Research",
         when: "Fall 2026",
@@ -353,7 +352,6 @@ export const POSTS: Post[] = [
         slug: "evidence-weighting",
         banner: "/work/evidence-weighting/banner.webp",
         accent: "#e5483f",
-        stack: ["Python", "Jev", "Matplotlib"],
         title: "Evidence weighting in model probabilities",
         partner: "Research",
         when: "Fall 2026",
@@ -453,7 +451,6 @@ export const POSTS: Post[] = [
         slug: "pi-memory",
         banner: "/work/pi-memory/banner.webp",
         accent: "#e5483f",
-        stack: ["TypeScript", "Pi", "MiniSearch", "Markdown"],
         title: "Reducing the overhead of agent memory",
         partner: "Agent infrastructure",
         when: "Summer – Fall 2026",

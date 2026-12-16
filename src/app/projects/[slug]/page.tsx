@@ -87,14 +87,16 @@ export default async function PostPage({ params }: Params) {
                                         {post.team.map((t) => <li key={t}>{t}</li>)}
                                     </ul>
                                 </div>
-                                <div>
-                                    <p className={`${label} text-bone-2`}>Stack</p>
-                                    <ul className="mt-4 flex flex-wrap gap-1.5">
-                                        {post.stack.map((s) => (
-                                            <li key={s} className="rounded-[3px] border border-bone/12 px-2 py-1 font-mono text-[12px] text-bone/65">{s}</li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                {post.stack && post.stack.length > 0 && (
+                                    <div>
+                                        <p className={`${label} text-bone-2`}>Stack</p>
+                                        <ul className="mt-4 flex flex-wrap gap-1.5">
+                                            {post.stack.map((s) => (
+                                                <li key={s} className="rounded-[3px] border border-bone/12 px-2 py-1 font-mono text-[12px] text-bone/65">{s}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                             </div>
                         </aside>
 
