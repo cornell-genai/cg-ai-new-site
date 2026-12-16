@@ -32,7 +32,6 @@ export default async function PostPage({ params }: Params) {
     const facts = [
         { k: post.kind === "client" ? "Partner" : "Type", v: post.kind === "client" ? post.partner : KINDS[post.kind].label },
         { k: "Timeline", v: post.when },
-        ...(post.status ? [{ k: "Status", v: post.status }] : []),
     ];
 
     return (

@@ -142,7 +142,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                     return (
                         <figure key={i} className="!my-16">
                             <Sketch name={b.sketch} accent={accent} />
-                            <Caption>{b.caption}</Caption>
+                            {b.caption && <Caption>{b.caption}</Caption>}
                         </figure>
                     );
                 if ("people" in b)
