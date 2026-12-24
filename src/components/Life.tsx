@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LOGO_RED } from "./Mark";
-import { PIXEL_LOGO } from "./pixelLogo";
 import { onTheme, type Theme } from "@/lib/theme";
 
 // Conway's Game of Life on the same ASCII character grid as the Swarm.
@@ -40,10 +38,6 @@ const PALETTES: Record<Theme, { bg: string; grid: string; ink: RGB; red: RGB; li
 const LEVELS = 6;
 const ERODE_AGE = 90;   // generations before a settled cell starts to erode
 const ERODE = 0.004;    // per-generation chance an old cell dies anyway
-const MARK_SPRING = 70; // pull home (stiffness, 1/s²); damping is set for no overshoot
-const MARK_PUSH_R = 3.5; // cursor reach on the logo, in cells
-const MARK_SHED = 0.08; // per-step chance a pixel knocked past the edge drops onto the board
-const MARK_REGROW = [0.5, 1]; // seconds before a shed pixel reappears, min / max
 
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Pattern = string[];
@@ -61,7 +55,6 @@ export default function Life({ className }: { className?: string }) {
         const canvas = ref.current;
         const root = canvas?.parentElement;
         if (!canvas || !root) return;
-        const vector = root.querySelector<HTMLElement>(".life-mark");
         const ctx = canvas.getContext("2d", { alpha: false });
         if (!ctx) return;
 
@@ -76,16 +69,8 @@ export default function Life({ className }: { className?: string }) {
         let age = new Uint16Array(0);
         let trail = new Float32Array(0);
         let wall = new Uint8Array(0); // text and mark cells: always dead, never drawn over
-        // Mark pixels: home in logo-grid units; offset and velocity in px.
-        // `back` is the regrowth time after shedding, in seconds after markStart.
-        type MarkPixel = { x: number; y: number; ox: number; oy: number; vx: number; vy: number; back: number };
-        let mark: MarkPixel[] = [];
-        // The mark's area in px (the slot, plus any overhang); its size in logo pixels, their size `p` in px,
-        // and where the pixels start (centred on the slot).
-        let markAt: (Rect & { gw: number; gh: number; p: number; left: number; top: number }) | null = null;
-        let markStart = 0;
-        let settled = true;
-        let time = 0, genAcc = 0, seedIn = 2, activity = 0;
+        let markAt: Rect | null = null;
+        let genAcc = 0, seedIn = 2, activity = 0;
         const pointer = { x: -1e4, y: -1e4, px: -1e4, py: -1e4, active: false };
 
         let pal = PALETTES.dark;
@@ -127,93 +112,16 @@ export default function Life({ className }: { className?: string }) {
             const markEl = root.querySelector("[data-swarm-mark]");
             markAt = null;
             if (markEl && markEl.getClientRects().length > 0) {
-                const e = markEl.getBoundingClientRect();
-                // Logo pixels as near the slot's size as whole device pixels allow, so every one is crisp and the
-                // same size. Centred, so rounding up overhangs the slot a little on each side, and the overhang is walled too.
-                const gw = PIXEL_LOGO[0].length, gh = PIXEL_LOGO.length;
-                const p = Math.max(1, Math.round(Math.min(e.width / gw, e.height / gh) * dpr)) / dpr;
-                const left = e.left - r.left + (e.width - gw * p) / 2, top = e.top - r.top + (e.height - gh * p) / 2;
-                markAt = {
-                    x0: Math.min(e.left - r.left, left), y0: Math.min(e.top - r.top, top),
-                    x1: Math.max(e.right - r.left, left + gw * p), y1: Math.max(e.bottom - r.top, top + gh * p),
-                    gw, gh, p, left, top,
-                };
+                markAt = rel(markEl, cs * 0.5);
                 block(markAt);
             }
             for (let i = 0; i < wall.length; i++) if (wall[i]) { cur[i] = 0; heat[i] = 0; trail[i] = 0; }
         };
 
-        // Every logo pixel, at home: for pointer interaction, not an entrance.
-        function buildMark() {
-            mark = [];
-            PIXEL_LOGO.forEach((row, y) => {
-                for (let x = 0; x < row.length; x++) if (row[x] === "#") mark.push({ x, y, ox: 0, oy: 0, vx: 0, vy: 0, back: 0 });
-            });
-            // Start fully present. Pixel motion belongs to interaction, not loading.
-            markStart = time;
-            settled = true;
-        }
-
-        // Logo pixels: the cursor shoves them, a spring pulls them home, and any
-        // knocked past the logo's edge may drop onto the board as a hot live cell.
-        const stepMark = (dt: number) => {
-            const m = markAt;
-            if (!m || !mark.length) return;
-            const t = time - markStart;
-            const R = cs * MARK_PUSH_R;
-            const near = pointer.active && onMark(pointer.x, pointer.y);
-            if (settled && !near) return;
-            let moving = false;
-            for (const px of mark) {
-                if (t < px.back) { moving = true; continue; }
-                const hx = m.left + (px.x + 0.5) * m.p, hy = m.top + (px.y + 0.5) * m.p;
-                const damp = 2 * Math.sqrt(MARK_SPRING);
-                let ax = -px.ox * MARK_SPRING - px.vx * damp, ay = -px.oy * MARK_SPRING - px.vy * damp;
-                let pushed = false;
-                if (near) {
-                    const dx = hx + px.ox - pointer.x, dy = hy + px.oy - pointer.y;
-                    const d = Math.hypot(dx, dy);
-                    if (d < R && d > 0.01) {
-                        const k = (1 - d / R) ** 2 * 2600;
-                        ax += (dx / d) * k; ay += (dy / d) * k;
-                        pushed = true;
-                    }
-                }
-                px.vx += ax * dt; px.vy += ay * dt;
-                px.ox += px.vx * dt; px.oy += px.vy * dt;
-                const x = hx + px.ox, y = hy + px.oy;
-                const outside = x < m.x0 || x > m.x1 || y < m.y0 || y > m.y1;
-                if (outside && Math.random() < MARK_SHED) {
-                    const c = Math.floor(x / cs), r = Math.floor(y / cs);
-                    if (c >= 0 && r >= 0 && c < cols && r < rows && !wall[r * cols + c]) {
-                        const i = r * cols + c;
-                        cur[i] = 1; age[i] = 0; heat[i] = 1;
-                    }
-                    px.ox = px.oy = px.vx = px.vy = 0;
-                    px.back = t + MARK_REGROW[0] + Math.random() * (MARK_REGROW[1] - MARK_REGROW[0]);
-                    moving = true;
-                    continue;
-                }
-                if (Math.abs(px.ox) + Math.abs(px.oy) > 0.5 || Math.abs(px.vx) + Math.abs(px.vy) > 4) moving = true;
-                // Close and slow: put it exactly home. The spring only approaches home, and the
-                // sub-pixel leftover snaps to a whole device pixel when drawn, which reads as a broken edge.
-                else if (!pushed) px.ox = px.oy = px.vx = px.vy = 0;
-            }
-            settled = !moving;
-        };
-
-        // A click on the logo blows its pixels outward from the click and fires
-        // gliders from its four corners (the logo itself is a wall, so they start outside).
-        const burst = (x: number, y: number) => {
+        // A click on the logo fires gliders from its four corners.
+        const burst = () => {
             const m = markAt;
             if (!m) return;
-            for (const px of mark) {
-                const dx = m.left + (px.x + 0.5) * m.p - x, dy = m.top + (px.y + 0.5) * m.p - y;
-                const d = Math.hypot(dx, dy) || 1;
-                const kick = 260 + Math.random() * 380;
-                px.vx += (dx / d) * kick; px.vy += (dy / d) * kick;
-            }
-            settled = false;
             const c0 = Math.floor(m.x0 / cs), r0 = Math.floor(m.y0 / cs), c1 = Math.ceil(m.x1 / cs), r1 = Math.ceil(m.y1 / cs);
             place(GLIDER, c1 + 1, r1 + 1, false, false, 1);
             place(GLIDER, c0 - 4, r1 + 1, true, false, 1);
@@ -384,9 +292,7 @@ export default function Life({ className }: { className?: string }) {
         };
 
         const step = (dt: number) => {
-            time += dt;
             brush();
-            stepMark(dt);
             genAcc += dt;
             if (genAcc >= GEN) { genAcc -= GEN; generation(); }
             const fade = Math.exp(-dt * 2.4);
@@ -432,23 +338,6 @@ export default function Life({ className }: { className?: string }) {
                 ctx.fillStyle = styles[b < LEVELS ? 0 : 1][b % LEVELS];
                 for (const k of buckets[b]) ctx.fillText(glyphs[k], pos[k * 2], pos[k * 2 + 1]);
             }
-
-            // The pixel logo. The vector in the DOM covers the gap before fonts,
-            // JS, or the canvas are ready, and is hidden once the pixels are drawn.
-            const m = markAt;
-            if (m && mark.length) {
-                const t = time - markStart;
-                // Solid pixels on a whole-device-pixel pitch (see measure), so neighbours meet without seams.
-                const snap = (v: number) => Math.round(v * dpr) / dpr;
-                ctx.fillStyle = LOGO_RED;
-                for (const px of mark) {
-                    if (t < px.back) continue;
-                    ctx.globalAlpha = Math.min(1, (t - px.back) * 5);
-                    ctx.fillRect(snap(m.left + px.ox) + px.x * m.p, snap(m.top + px.oy) + px.y * m.p, m.p, m.p);
-                }
-                ctx.globalAlpha = 1;
-                if (vector && canvas.dataset.ready && vector.style.opacity !== "0") vector.style.opacity = "0";
-            }
         };
 
         let raf = 0, last = 0, acc = 0, running = false, visible = false;
@@ -472,7 +361,6 @@ export default function Life({ className }: { className?: string }) {
         const stop = () => { running = false; cancelAnimationFrame(raf); };
 
         const still = () => {
-            time = 10;
             for (let i = 0; i < 60; i++) generation();
             trail.fill(0);
             draw();
@@ -483,7 +371,6 @@ export default function Life({ className }: { className?: string }) {
             if (reduced) {
                 stop();
                 pointer.active = false;
-                buildMark();
                 if (W > 0) still();
             } else start();
         };
@@ -504,7 +391,7 @@ export default function Life({ className }: { className?: string }) {
             const p = local(e);
             if (!p.inside || reduced) return;
             if ((e.target as Element).closest?.("a, button, input, select, textarea")) return;
-            if (onMark(p.x, p.y)) burst(p.x, p.y); else fire(p.x, p.y);
+            if (onMark(p.x, p.y)) burst(); else fire(p.x, p.y);
         };
         const onLeave = () => { pointer.active = false; };
 
@@ -524,7 +411,6 @@ export default function Life({ className }: { className?: string }) {
             if (!running) { if (reduced) still(); else draw(); }
         });
         motion.addEventListener("change", onMotionChange);
-        buildMark();
         document.fonts.load(`600 16px ${font}`).finally(() => {
             if (disposed) return;
             resize();
@@ -541,7 +427,6 @@ export default function Life({ className }: { className?: string }) {
 
         return () => {
             disposed = true;
-            if (vector) vector.style.opacity = "";
             motion.removeEventListener("change", onMotionChange);
             offTheme();
             stop();
