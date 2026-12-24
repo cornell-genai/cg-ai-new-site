@@ -55,8 +55,7 @@ export default function Nav() {
                     </Link>
                     <div data-swarm-avoid className="hidden items-center gap-6 md:flex">
                         {LINKS.map((l) => (
-                            <Link key={l.href} href={l.href} aria-current={active(l.href) ? (path === l.href ? "page" : "location") : undefined} className={cn("flex min-h-11 items-center gap-2 text-[15px] transition-colors duration-150", active(l.href) ? "font-medium text-fg" : "text-bone-2 hover:text-fg")}>
-                                <span aria-hidden className={cn("size-[5px] bg-red", active(l.href) ? "opacity-100" : "opacity-0")} />
+                            <Link key={l.href} href={l.href} aria-current={active(l.href) ? (path === l.href ? "page" : "location") : undefined} className={cn("flex min-h-11 items-center text-[15px] transition-colors duration-150", active(l.href) ? "font-medium text-fg underline decoration-red decoration-[0.1em] underline-offset-[0.3em]" : "text-bone-2 hover:text-fg")}>
                                 {l.label}
                             </Link>
                         ))}
@@ -79,8 +78,7 @@ export default function Nav() {
                 </div>
                 <nav aria-label="Mobile" className="px-5 pb-10 pt-6">
                     {[{ href: "/", label: "Home" }, ...LINKS, { href: "/get-involved", label: "Get involved" }].map((l) => (
-                        <Link key={l.href} href={l.href} onClick={close} aria-current={active(l.href) ? (path === l.href ? "page" : "location") : undefined} className="flex min-h-16 items-center gap-3 border-b border-bone/12 py-4 text-[clamp(1.75rem,7vw,2.5rem)] tracking-[-0.03em] hover:text-red">
-                            <span aria-hidden className={cn("size-2 bg-red", active(l.href) ? "opacity-100" : "opacity-0")} />
+                        <Link key={l.href} href={l.href} onClick={close} aria-current={active(l.href) ? (path === l.href ? "page" : "location") : undefined} className={cn("flex min-h-16 items-center py-4 text-[clamp(1.75rem,7vw,2.5rem)] tracking-[-0.03em] hover:text-red", active(l.href) && "text-fg underline decoration-red decoration-[0.08em] underline-offset-[0.2em]")}>
                             {l.label}
                         </Link>
                     ))}

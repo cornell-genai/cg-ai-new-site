@@ -5,11 +5,11 @@
   --color-night-2: #1b1b1b;
   --color-bone: #f3f0ea;
   --color-bone-2: #9a968f;
-  --color-red: #d7261e;
+  --color-red: #ef3b32;
   --color-fg: #ffffff; /* strongest text: headlines, hovers */
 
-  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -20,7 +20,7 @@
   --color-night-2: #ececea;
   --color-bone: #161514;
   --color-bone-2: #6b6760;
-  --color-red: #d01f17;
+  --color-red: #d9261c;
   --color-fg: #0b0b0b;
   color-scheme: light;
 }

@@ -75,13 +75,10 @@ export default function GetInvolvedPage() {
                         <div key={r.title} className="md:row-span-4 md:grid md:grid-rows-subgrid">
                             <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-fg">{r.title}</h3>
                             <p className="mt-3 text-[16px] leading-relaxed text-bone/65">{r.body}</p>
-                            <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.1em] text-bone-2">What we look for</p>
-                            <ul className="mt-3 space-y-2 text-[15px] text-bone/75">
+                            <p className="mt-6 text-[12.5px] font-medium uppercase tracking-[0.08em] text-bone-2">What we look for</p>
+                            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] text-bone/75">
                                 {r.lookingFor.map((item) => (
-                                    <li key={item} className="flex items-center gap-3">
-                                        <span aria-hidden className="size-1.5 shrink-0 bg-red" />
-                                        {item}
-                                    </li>
+                                    <li key={item}>{item}</li>
                                 ))}
                             </ul>
                         </div>

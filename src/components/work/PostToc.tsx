@@ -32,7 +32,6 @@ export default function PostToc({ items }: { items: TocItem[] }) {
 
     return (
         <>
-            {/* Whisper-thin reading progress rail pinned cleanly along top viewport edge */}
             <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px] bg-transparent">
                 <div
                     className="h-full origin-left bg-red transition-transform duration-100 ease-out"
@@ -42,8 +41,8 @@ export default function PostToc({ items }: { items: TocItem[] }) {
 
             {items.length > 0 && (
                 <nav aria-label="On this page">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-bone-2">Contents</p>
-                    <ul className="mt-4 space-y-2.5 text-[14px] leading-snug">
+                    <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-bone-2">Contents</p>
+                    <ul className="mt-4 space-y-2.5 text-[14.5px] leading-snug">
                         {items.map((item) => {
                             const isCurrent = active === item.id;
                             return (
@@ -52,18 +51,11 @@ export default function PostToc({ items }: { items: TocItem[] }) {
                                         href={`#${item.id}`}
                                         aria-current={isCurrent ? "location" : undefined}
                                         className={cn(
-                                            "group flex items-start gap-2.5 py-0.5 transition-colors duration-150",
-                                            isCurrent ? "font-medium text-fg" : "text-bone-2 hover:text-fg",
+                                            "block py-0.5 transition-colors duration-150",
+                                            isCurrent ? "font-medium text-fg underline decoration-red decoration-[0.09em] underline-offset-[0.25em]" : "text-bone-2 hover:text-fg",
                                         )}
                                     >
-                                        <span
-                                            aria-hidden
-                                            className={cn(
-                                                "mt-[0.48em] size-1.5 shrink-0 rounded-full transition-colors duration-150",
-                                                isCurrent ? "bg-red" : "bg-bone/20 group-hover:bg-bone/50",
-                                            )}
-                                        />
-                                        <span>{item.title}</span>
+                                        {item.title}
                                     </a>
                                 </li>
                             );

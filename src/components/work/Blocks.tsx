@@ -3,9 +3,6 @@ import type { Block } from "@/lib/work";
 import Sketch from "./Sketches";
 import { cn } from "@/lib/utils";
 
-// Renders a write-up's blocks inside the post's main column. Prose keeps a
-// readable measure; figures, diagrams and illustrations use the full column.
-
 const prose = "max-w-[42rem]";
 
 const FIGURE_SIZE: Record<string, { w: number; h: number }> = {
@@ -18,61 +15,44 @@ const FIGURE_SIZE: Record<string, { w: number; h: number }> = {
 
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-// Parses [label](href) links and `inline code` inside prose paragraphs.
 function Inline({ text }: { text: string }) {
-    const tokens = text.split(/(\[[^\]]+\]\([^)]+\)|`[^`]+`)/g);
+    const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
     return (
         <>
-            {tokens.map((tok, i) => {
-                const link = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-                if (link) {
-                    const cls = "text-fg underline decoration-bone/30 underline-offset-[0.2em] transition-colors hover:decoration-red hover:text-red";
-                    return link[2].startsWith("/") ? (
-                        <Link key={i} href={link[2]} className={cls}>{link[1]}</Link>
-                    ) : (
-                        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" className={cls}>{link[1]}</a>
-                    );
-                }
-                const code = tok.match(/^`([^`]+)`$/);
-                if (code) {
-                    return (
-                        <code
-                            key={i}
-                            className="rounded bg-night-2 px-1.5 py-[0.12em] font-mono text-[0.84em] text-fg ring-1 ring-inset ring-bone/10"
-                        >
-                            {code[1]}
-                        </code>
-                    );
-                }
-                return tok;
+            {parts.map((p, i) => {
+                const m = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+                if (!m) return p;
+                const cls = "text-fg underline decoration-bone/30 underline-offset-[0.2em] transition-colors hover:decoration-red hover:text-red";
+                return m[2].startsWith("/") ? (
+                    <Link key={i} href={m[2]} className={cls}>{m[1]}</Link>
+                ) : (
+                    <a key={i} href={m[2]} target="_blank" rel="noopener noreferrer" className={cls}>{m[1]}</a>
+                );
             })}
         </>
     );
 }
 
 function Caption({ children }: { children: React.ReactNode }) {
-    return <figcaption className="mt-3.5 text-[13.5px] leading-normal text-bone-2">{children}</figcaption>;
+    return <figcaption className="mt-3.5 text-[14px] leading-normal text-bone-2">{children}</figcaption>;
 }
 
-function Flow({ steps, caption, accent }: { steps: { label: string; note?: string }[]; caption?: string; accent: string }) {
+function Flow({ steps, caption }: { steps: { label: string; note?: string }[]; caption?: string }) {
     const cols = steps.length <= 5 ? steps.length : 3;
     return (
         <figure>
-            <div className="rounded-xl bg-night-2/65 p-5 ring-1 ring-inset ring-bone/8 md:p-7">
+            <div className="rounded-xl bg-night-2/60 p-5 ring-1 ring-inset ring-bone/8 md:p-7">
                 <ol
-                    className="grid gap-6 md:gap-5 md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
+                    className="grid gap-5 md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
                     style={{ "--cols": cols } as React.CSSProperties}
                 >
                     {steps.map((s, i) => (
-                        <li key={s.label} className="relative rounded-lg bg-night/70 p-4 ring-1 ring-inset ring-bone/8">
-                            <div className="flex items-center gap-2">
-                                <span className="size-1.5 rounded-full" style={{ background: accent }} />
-                                <span className="font-mono text-[11px] tracking-[0.08em] text-bone-2">
-                                    {String(i + 1).padStart(2, "0")}
-                                </span>
-                            </div>
-                            <p className="mt-2.5 text-[15.5px] font-semibold leading-tight tracking-[-0.015em] text-fg">{s.label}</p>
-                            {s.note && <p className="mt-1.5 text-[13.5px] leading-normal text-bone-2">{s.note}</p>}
+                        <li key={s.label} className="rounded-lg bg-night/70 p-4 ring-1 ring-inset ring-bone/8">
+                            <span className="text-[12px] font-medium text-bone-2">
+                                {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <p className="mt-2 text-[16px] font-medium leading-tight tracking-[-0.015em] text-fg">{s.label}</p>
+                            {s.note && <p className="mt-1.5 text-[14px] leading-normal text-bone-2">{s.note}</p>}
                         </li>
                     ))}
                 </ol>
@@ -84,7 +64,7 @@ function Flow({ steps, caption, accent }: { steps: { label: string; note?: strin
 
 export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: string }) {
     return (
-        <div className="space-y-6 text-[17px] leading-[1.72] text-bone/82">
+        <div className="space-y-6 text-[17.5px] leading-[1.7] text-bone/82">
             {blocks.map((b, i) => {
                 if (typeof b === "string") return <p key={i} className={prose}><Inline text={b} /></p>;
                 if ("h" in b)
@@ -94,7 +74,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                             id={slugify(b.h)}
                             className={cn(
                                 prose,
-                                "!mt-16 scroll-mt-28 text-[clamp(1.4rem,2.1vw,1.75rem)] font-semibold leading-tight tracking-[-0.03em] text-fg",
+                                "!mt-16 scroll-mt-28 text-[clamp(1.45rem,2.2vw,1.85rem)] font-medium leading-tight tracking-[-0.03em] text-fg",
                             )}
                         >
                             {b.h}
@@ -102,25 +82,22 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                     );
                 if ("list" in b)
                     return (
-                        <ul key={i} className={cn(prose, "space-y-3 pl-1")}>
+                        <ul key={i} className={cn(prose, "list-disc space-y-3 pl-5")}>
                             {b.list.map((t) => (
-                                <li key={t} className="flex items-start gap-3">
-                                    <span aria-hidden className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-red" />
-                                    <span><Inline text={t} /></span>
-                                </li>
+                                <li key={t}><Inline text={t} /></li>
                             ))}
                         </ul>
                     );
                 if ("quote" in b)
                     return (
                         <figure key={i} className={cn(prose, "!my-12 rounded-xl bg-night-2/60 p-6 ring-1 ring-inset ring-bone/8 md:p-8")}>
-                            <blockquote className="text-[clamp(1.2rem,1.8vw,1.45rem)] font-medium leading-[1.4] tracking-[-0.02em] text-fg">
+                            <blockquote className="text-[clamp(1.25rem,1.9vw,1.5rem)] font-medium leading-[1.38] tracking-[-0.02em] text-fg">
                                 &ldquo;{b.quote}&rdquo;
                             </blockquote>
-                            <figcaption className="mt-4 text-[14px] text-bone-2">{b.by}</figcaption>
+                            <figcaption className="mt-4 text-[14.5px] text-bone-2">{b.by}</figcaption>
                         </figure>
                     );
-                if ("flow" in b) return <div key={i} className="!my-12"><Flow steps={b.flow} caption={b.caption} accent={accent} /></div>;
+                if ("flow" in b) return <div key={i} className="!my-12"><Flow steps={b.flow} caption={b.caption} /></div>;
                 if ("stats" in b)
                     return (
                         <div
@@ -133,8 +110,8 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                         >
                             {b.stats.map((s) => (
                                 <div key={s.label} className="rounded-xl bg-night-2/65 p-5 ring-1 ring-inset ring-bone/8 md:p-6">
-                                    <p className="text-[clamp(1.5rem,2.3vw,2rem)] font-semibold leading-none tracking-[-0.04em] text-fg">{s.value}</p>
-                                    <p className="mt-3 text-[13.5px] leading-snug text-bone-2">{s.label}</p>
+                                    <p className="text-[clamp(1.55rem,2.4vw,2.1rem)] font-medium leading-none tracking-[-0.035em] text-fg">{s.value}</p>
+                                    <p className="mt-3 text-[14px] leading-snug text-bone-2">{s.label}</p>
                                 </div>
                             ))}
                         </div>
@@ -148,7 +125,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                                         key={r.label}
                                         className="grid gap-1.5 rounded-xl bg-night-2/55 p-4 ring-1 ring-inset ring-bone/8 md:grid-cols-[11rem_1fr] md:gap-8 md:p-5"
                                     >
-                                        <dt className="font-mono text-[11.5px] uppercase leading-[1.9] tracking-[0.08em] text-fg">{r.label}</dt>
+                                        <dt className="text-[13px] font-medium uppercase leading-[1.9] tracking-[0.06em] text-fg">{r.label}</dt>
                                         <dd className="text-[15.5px] leading-relaxed text-bone/75"><Inline text={r.body} /></dd>
                                     </div>
                                 ))}
@@ -198,9 +175,9 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                     return (
                         <ul key={i} className="!my-10 grid gap-2.5 sm:grid-cols-2">
                             {b.people.map((p) => (
-                                <li key={p.name} className="rounded-xl bg-night-2/55 p-4 text-[14.5px] leading-snug ring-1 ring-inset ring-bone/8">
+                                <li key={p.name} className="rounded-xl bg-night-2/55 p-4 text-[15px] leading-snug ring-1 ring-inset ring-bone/8">
                                     <span className="block font-medium text-fg">{p.name}</span>
-                                    <span className="mt-1 block text-bone/68">{p.did}</span>
+                                    <span className="mt-1 block text-bone/70">{p.did}</span>
                                 </li>
                             ))}
                         </ul>
@@ -217,7 +194,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                                 >
                                     <span>
                                         <span className="font-medium text-fg transition-colors group-hover:text-red">{l.label}</span>
-                                        {l.note && <span className="mt-0.5 block text-[14px] text-bone-2">{l.note}</span>}
+                                        {l.note && <span className="mt-0.5 block text-[14.5px] text-bone-2">{l.note}</span>}
                                     </span>
                                     <span aria-hidden="true" className="text-bone-2 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg">↗</span>
                                 </a>

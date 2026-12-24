@@ -60,7 +60,7 @@ export default function TeamSections({ groups }: { groups: Group[] }) {
         <div className="grid gap-12 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,58rem)] lg:gap-12 xl:grid-cols-[20%_80%] xl:gap-0">
             <div className="lg:ps-6 xl:ps-12">
                 <div className="team-sidebar lg:sticky lg:top-44">
-                    <h1 className={`text-[clamp(3.5rem,9vw,6rem)] lg:font-mono lg:text-[13px] lg:font-normal lg:uppercase lg:tracking-[0.1em] lg:text-bone-2 ${word}`}>Team</h1>
+                    <h1 className={`text-[clamp(3.5rem,9vw,6rem)] lg:text-[13px] lg:font-medium lg:uppercase lg:tracking-[0.08em] lg:text-bone-2 ${word}`}>Team</h1>
                     <p aria-hidden className={`mt-6 hidden whitespace-nowrap text-[clamp(2.5rem,4vw,4.5rem)] lg:block ${word}`}><GlitchWord text={groups[active]?.title ?? ""} /></p>
                     <nav aria-label="Team groups" className="mt-6 lg:mt-8">
                         <ul className="flex flex-wrap gap-x-5 gap-y-1 lg:flex-col lg:items-start lg:gap-0">

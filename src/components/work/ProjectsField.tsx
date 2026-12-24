@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 import { onTheme, type Theme } from "@/lib/theme";
 
-// Quiet architectural dot/crosshair matrix behind the Projects header.
-// Dots gently gravitate toward and illuminate around the mouse pointer,
-// with a subtle Cornell-red highlight right beneath the cursor.
+// Subtle architectural contour tick field behind the Projects header.
+// Smoothly aligns toward the cursor and warms into Cornell red nearby,
+// fading seamlessly into the page with no hard edge.
 
-const PITCH = 28;
-const RADIUS = 165;
+const PITCH = 32;
+const RADIUS = 175;
 
 export default function ProjectsField() {
     const ref = useRef<HTMLCanvasElement>(null);
@@ -41,41 +41,53 @@ export default function ProjectsField() {
 
             const isLight = theme === "light";
             const ink = isLight ? [22, 21, 20] : [243, 240, 234];
-            const red = isLight ? [208, 31, 23] : [215, 38, 30];
-            const baseAlpha = isLight ? 0.14 : 0.1;
+            const red = isLight ? [217, 38, 28] : [239, 59, 50];
+            const baseAlpha = isLight ? 0.11 : 0.085;
+
+            ctx.lineCap = "round";
 
             for (let y = PITCH / 2; y < H; y += PITCH) {
-                // Soft vertical fade-out toward bottom so the field dissolves cleanly with zero line
-                const vFade = Math.max(0, 1 - Math.pow(y / H, 1.8));
+                const vFade = Math.max(0, 1 - Math.pow(y / H, 1.7));
                 if (vFade < 0.02) continue;
 
                 for (let x = PITCH / 2; x < W; x += PITCH) {
+                    const baseAngle = Math.sin(x * 0.005 + y * 0.004) * 0.35;
                     const dx = p.x - x;
                     const dy = p.y - y;
                     const dist = Math.hypot(dx, dy);
-                    const inf = p.a > 0.01 && dist < RADIUS ? Math.pow(1 - dist / RADIUS, 2) * p.a : 0;
+                    const inf = p.a > 0.01 && dist < RADIUS ? Math.pow(1 - dist / RADIUS, 1.9) * p.a : 0;
 
-                    // Subtle gravitational pull toward cursor
-                    const ox = inf > 0 && dist > 1 ? (dx / dist) * inf * 6.5 : 0;
-                    const oy = inf > 0 && dist > 1 ? (dy / dist) * inf * 6.5 : 0;
+                    let angle = baseAngle;
+                    if (inf > 0.001) {
+                        const target = Math.atan2(dy, dx);
+                        let delta = (target - baseAngle) % Math.PI;
+                        if (delta > Math.PI / 2) delta -= Math.PI;
+                        if (delta < -Math.PI / 2) delta += Math.PI;
+                        angle = baseAngle + delta * Math.min(1, inf * 1.3);
+                    }
 
-                    const r = Math.round(ink[0] + (red[0] - ink[0]) * inf);
-                    const g = Math.round(ink[1] + (red[1] - ink[1]) * inf);
-                    const b = Math.round(ink[2] + (red[2] - ink[2]) * inf);
-                    const alpha = (baseAlpha + inf * 0.58) * vFade;
+                    const halfLen = 3.2 + inf * 3.4;
+                    const cr = Math.round(ink[0] + (red[0] - ink[0]) * inf);
+                    const cg = Math.round(ink[1] + (red[1] - ink[1]) * inf);
+                    const cb = Math.round(ink[2] + (red[2] - ink[2]) * inf);
+                    const alpha = (baseAlpha + inf * 0.55) * vFade;
 
-                    ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-                    const size = 1.25 + inf * 1.45;
+                    const cos = Math.cos(angle) * halfLen;
+                    const sin = Math.sin(angle) * halfLen;
+
+                    ctx.strokeStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 1.1 + inf * 0.55;
                     ctx.beginPath();
-                    ctx.arc(x + ox, y + oy, size, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.moveTo(x - cos, y - sin);
+                    ctx.lineTo(x + cos, y + sin);
+                    ctx.stroke();
                 }
             }
         };
 
         const tick = () => {
-            p.x += (p.tx - p.x) * 0.18;
-            p.y += (p.ty - p.y) * 0.18;
+            p.x += (p.tx - p.x) * 0.16;
+            p.y += (p.ty - p.y) * 0.16;
             p.a += (p.ta - p.a) * 0.12;
             draw();
             if (p.a > 0.005 || p.ta > 0) {

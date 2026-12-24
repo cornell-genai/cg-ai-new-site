@@ -3,12 +3,13 @@
 import { useEffect, useRef } from "react";
 import { onTheme, type Theme } from "@/lib/theme";
 
-// Architectural magnetic vector-tick field behind the footer.
-// Subtle horizontal hairlines at rest; ticks smoothly orient toward the
-// cursor and warm into Cornell red nearby. Clicking sends a gentle radial pulse.
+// Architectural contour flow-field behind the footer.
+// At rest, ticks trace a calm sculptural wave across the surface so it feels
+// composed before any interaction; moving the cursor bends and illuminates
+// nearby vectors in Cornell red, and clicking sends a radial wave across it.
 
-const PITCH = 30;
-const RADIUS = 185;
+const PITCH = 28;
+const RADIUS = 200;
 
 type Ripple = { x: number; y: number; born: number };
 
@@ -45,41 +46,48 @@ export default function FooterField() {
 
             const isLight = theme === "light";
             const ink = isLight ? [22, 21, 20] : [243, 240, 234];
-            const red = isLight ? [208, 31, 23] : [215, 38, 30];
-            const baseAlpha = isLight ? 0.13 : 0.095;
+            const red = isLight ? [217, 38, 28] : [239, 59, 50];
+            const baseAlpha = isLight ? 0.14 : 0.1;
 
             ripples = ripples.filter((rp) => now - rp.born < 1300);
-
             ctx.lineCap = "round";
 
             for (let y = PITCH / 2; y < H; y += PITCH) {
-                // Soft vertical fade near the top edge so the footer transitions seamlessly
-                const topFade = Math.min(1, y / 72);
+                const topFade = Math.min(1, y / 90);
+                // Slightly fuller density along the lower contour band for composed visual balance
+                const depthLift = 0.7 + 0.55 * (y / H);
+
                 for (let x = PITCH / 2; x < W; x += PITCH) {
+                    // Calm sculptural flow field at rest
+                    const nx = x / Math.max(1, W);
+                    const ny = y / Math.max(1, H);
+                    const restAngle =
+                        Math.sin(nx * 3.8 + ny * 1.4) * 0.42 +
+                        Math.cos(nx * 2.1 - ny * 2.6) * 0.24;
+
                     const dx = p.x - x;
                     const dy = p.y - y;
                     const dist = Math.hypot(dx, dy);
                     const inf = p.a > 0.01 && dist < RADIUS ? Math.pow(1 - dist / RADIUS, 1.85) * p.a : 0;
 
-                    let angle = 0;
+                    let angle = restAngle;
                     let energy = inf;
 
                     if (inf > 0.001) {
                         const target = Math.atan2(dy, dx);
-                        // Shortest angular path from 0 (horizontal) to target (mod pi since ticks are symmetric)
-                        let delta = target % Math.PI;
+                        let delta = (target - restAngle) % Math.PI;
                         if (delta > Math.PI / 2) delta -= Math.PI;
                         if (delta < -Math.PI / 2) delta += Math.PI;
-                        angle = delta * Math.min(1, inf * 1.35);
+                        angle = restAngle + delta * Math.min(1, inf * 1.35);
                     }
 
                     for (const rp of ripples) {
                         const age = (now - rp.born) / 1000;
-                        const waveR = age * 460;
+                        const waveR = age * 480;
                         const rd = Math.hypot(x - rp.x, y - rp.y);
-                        const band = Math.exp(-Math.pow((rd - waveR) / 42, 2)) * Math.max(0, 1 - age / 1.3);
+                        const band = Math.exp(-Math.pow((rd - waveR) / 44, 2)) * Math.max(0, 1 - age / 1.3);
                         if (band > 0.01) {
-                            energy = Math.min(1, energy + band * 0.85);
+                            energy = Math.min(1, energy + band * 0.9);
                             const tangent = Math.atan2(y - rp.y, x - rp.x) + Math.PI / 2;
                             let d2 = (tangent - angle) % Math.PI;
                             if (d2 > Math.PI / 2) d2 -= Math.PI;
@@ -88,17 +96,17 @@ export default function FooterField() {
                         }
                     }
 
-                    const halfLen = (3.4 + energy * 3.8);
+                    const halfLen = (3.8 * depthLift) + energy * 4.2;
                     const cr = Math.round(ink[0] + (red[0] - ink[0]) * energy);
                     const cg = Math.round(ink[1] + (red[1] - ink[1]) * energy);
                     const cb = Math.round(ink[2] + (red[2] - ink[2]) * energy);
-                    const alpha = (baseAlpha + energy * 0.62) * topFade;
+                    const alpha = (baseAlpha * depthLift + energy * 0.65) * topFade;
 
                     const cos = Math.cos(angle) * halfLen;
                     const sin = Math.sin(angle) * halfLen;
 
                     ctx.strokeStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
-                    ctx.lineWidth = 1.15 + energy * 0.65;
+                    ctx.lineWidth = 1.15 + energy * 0.7;
                     ctx.beginPath();
                     ctx.moveTo(x - cos, y - sin);
                     ctx.lineTo(x + cos, y + sin);
@@ -143,7 +151,6 @@ export default function FooterField() {
 
         const onDown = (e: PointerEvent) => {
             if (reduced) return;
-            // Only ripple on background clicks, not while typing in an input
             if ((e.target as HTMLElement)?.closest("input, button, a")) return;
             const r = canvas.getBoundingClientRect();
             const x = e.clientX - r.left;

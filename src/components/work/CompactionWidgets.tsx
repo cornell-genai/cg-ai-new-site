@@ -305,7 +305,7 @@ export function CompactionResults() {
                     </div>
                     <div className="grid grid-cols-4 items-center px-5 py-3.5 font-mono text-[13px] tabular-nums">
                         <span className="font-sans font-medium text-fg">GPT-6 Luna · OpenAI</span>
-                        <span className="text-bone-2">—</span>
+                        <span className="text-bone-2">-</span>
                         <span className={cn("font-semibold", PASS_TEXT)}>6/6 (100%)</span>
                         <span className={cn("font-semibold", FAIL_TEXT)}>0/6 (0%)</span>
                     </div>
