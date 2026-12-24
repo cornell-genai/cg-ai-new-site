@@ -13,7 +13,7 @@ type Frame = {
     position: string;
 };
 
-// Left: staircase, Center (flagship, expanded by default): candid, Right: full group.
+// Left: staircase, Center (flagship, expanded by default): full group, Right: candid.
 const FRAMES: Frame[] = [
     {
         id: "stairs",
@@ -24,19 +24,19 @@ const FRAMES: Frame[] = [
         position: "50% 24%",
     },
     {
-        id: "candid",
-        src: "/brand/team-candid.webp",
-        width: 1600,
-        height: 1060,
-        alt: "Cornell GenAI members laughing together in front of red autumn foliage",
-        position: "50% 56%",
-    },
-    {
         id: "brick",
         src: "/brand/team-brick.webp",
         width: 1600,
         height: 1066,
         alt: "The full Cornell GenAI team standing together in front of a campus brick building",
+        position: "50% 56%",
+    },
+    {
+        id: "candid",
+        src: "/brand/team-candid.webp",
+        width: 1600,
+        height: 1060,
+        alt: "Cornell GenAI members laughing together in front of red autumn foliage",
         position: "50% 56%",
     },
 ];
