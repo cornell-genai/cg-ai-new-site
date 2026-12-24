@@ -44,7 +44,6 @@ export function ProjectIcons() {
 const CLIENTS: { name: string; bg: string; src: string; size: string; href: string }[] = [
     { name: "Investcorp", bg: "#ffffff", src: "/logos/mark-investcorp.png", size: "0.82em", href: "/projects/investcorp/" },
     { name: "QuickFi", bg: "#ffffff", src: "/logos/mark-quickfi.svg", size: "0.6em", href: "/projects/quickfi/" },
-    { name: "Charter", bg: "#ffffff", src: "/logos/mark-charter.png", size: "0.42em", href: "https://corporate.charter.com" },
     { name: "Bridge", bg: "#ffffff", src: "/logos/mark-bridge.svg", size: "0.56em", href: "/projects/bridge/" },
     { name: "NYSFP", bg: "#ffffff", src: "/logos/mark-nysfp.png", size: "0.56em", href: "https://nysfoodprocessors.org" },
     { name: "Marketing + Media Alliance", bg: "#000000", src: "/logos/mark-mma.png", size: "0.9em", href: "https://mma.org" },
