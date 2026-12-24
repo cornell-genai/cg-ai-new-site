@@ -16,7 +16,13 @@ function PortraitPlaceholder() {
 export function TeamCard({ m }: { m: Member }) {
     const inner = (
         <>
-            <div className="relative aspect-square overflow-hidden rounded-lg bg-night-2 after:absolute after:inset-0 after:rounded-lg after:ring-1 after:ring-inset after:ring-white/10 light:after:ring-black/10">
+            <div
+                className={
+                    m.image
+                        ? "relative aspect-square overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_36%,#3a3732,#201f1d)] light:bg-[radial-gradient(circle_at_50%_36%,#eae6de,#d7d2c8)] after:absolute after:inset-0 after:rounded-lg after:ring-1 after:ring-inset after:ring-white/10 light:after:ring-black/10"
+                        : "relative aspect-square overflow-hidden rounded-lg bg-night-2 after:absolute after:inset-0 after:rounded-lg after:ring-1 after:ring-inset after:ring-white/10 light:after:ring-black/10"
+                }
+            >
                 {m.image ? <img src={m.image} alt="" width="720" height="720" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <PortraitPlaceholder />}
             </div>
             <p className="mt-2.5 text-[15px] font-medium leading-[1.4] tracking-[-0.015em] text-fg decoration-red underline-offset-4 group-hover:underline sm:mt-3 sm:text-[16px]">{m.name}</p>
