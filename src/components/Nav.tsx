@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Lockup } from "./Mark";
+import Mark from "./Mark";
 import ThemeToggle from "./ThemeToggle";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,7 @@ export default function Nav() {
             >
                 <nav aria-label="Primary" className="site-nav flex min-h-16 items-center justify-between gap-3 px-5 md:[--gutter:1.5rem]">
                     <Link href="/" aria-label="Cornell Generative AI home" className="flex min-h-11 items-center" data-swarm-avoid>
-                        <Lockup />
+                        <Mark className="size-9" />
                     </Link>
                     <div data-swarm-avoid className="hidden items-center gap-6 md:flex">
                         {LINKS.map((l) => (
@@ -73,7 +73,7 @@ export default function Nav() {
                 and focus restoration. No delayed entrance on a keyboard path. */}
             <dialog ref={dialog} id="mobile-navigation" aria-label="Site navigation" onClose={() => setOpen(false)} className="mobile-navigation fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-night text-bone">
                 <div className="site-nav flex min-h-16 items-center justify-between gap-3 px-5">
-                    <Link href="/" onClick={close} aria-label="Cornell Generative AI home" className="flex min-h-11 items-center"><Lockup /></Link>
+                    <Link href="/" onClick={close} aria-label="Cornell Generative AI home" className="flex min-h-11 items-center"><Mark className="size-9" /></Link>
                     <button type="button" autoFocus onClick={close} className="pressable min-h-11 min-w-11 rounded-md text-[15px]">Close</button>
                 </div>
                 <nav aria-label="Mobile" className="px-5 pb-10 pt-6">
