@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Life from "@/components/Life";
 import Footer from "@/components/Footer";
-import OutlineLife from "@/components/OutlineLife";
+import TeamShowcase from "@/components/TeamShowcase";
 import { ClientStack, OpenSourceStack, ProjectIcons } from "@/components/Inline";
 import { GITHUB_URL, MEMBER_COUNT } from "@/lib/data";
 import Mark from "@/components/Mark";
@@ -40,13 +40,7 @@ export default function Home() {
                                 {MEMBER_COUNT} members across engineering, research, and business.
                             </h2>
                         </div>
-                        <div className="mx-auto mt-12 max-w-[1040px] md:mt-16">
-                            <Link href="/team" className="group block text-center" aria-label="Meet the team">
-                                {/* The team cut out of the photo's background (transparent WebP), with a faint
-                                    Game of Life running above the group's outline. */}
-                                <OutlineLife src="/brand/team.webp" alt="The Cornell GenAI team" />
-                            </Link>
-                        </div>
+                        <TeamShowcase />
                     </section>
 
                     <section aria-labelledby="work-heading" className="mx-auto max-w-[54rem] py-24 md:py-36">
