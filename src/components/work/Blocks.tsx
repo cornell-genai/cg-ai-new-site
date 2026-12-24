@@ -74,7 +74,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                             id={slugify(b.h)}
                             className={cn(
                                 prose,
-                                "!mt-16 scroll-mt-28 text-[clamp(1.45rem,2.2vw,1.85rem)] font-medium leading-tight tracking-[-0.03em] text-fg",
+                                "!mt-16 scroll-mt-28 text-[clamp(1.55rem,2.3vw,2rem)] font-normal leading-tight tracking-[-0.022em] text-fg",
                             )}
                         >
                             {b.h}
@@ -91,7 +91,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                 if ("quote" in b)
                     return (
                         <figure key={i} className={cn(prose, "!my-12 rounded-xl bg-night-2/60 p-6 ring-1 ring-inset ring-bone/8 md:p-8")}>
-                            <blockquote className="text-[clamp(1.25rem,1.9vw,1.5rem)] font-medium leading-[1.38] tracking-[-0.02em] text-fg">
+                            <blockquote className="font-serif italic text-[clamp(1.3rem,1.95vw,1.58rem)] font-normal leading-[1.4] tracking-[-0.015em] text-fg">
                                 &ldquo;{b.quote}&rdquo;
                             </blockquote>
                             <figcaption className="mt-4 text-[14.5px] text-bone-2">{b.by}</figcaption>
@@ -110,7 +110,7 @@ export default function Blocks({ blocks, accent }: { blocks: Block[]; accent: st
                         >
                             {b.stats.map((s) => (
                                 <div key={s.label} className="rounded-xl bg-night-2/65 p-5 ring-1 ring-inset ring-bone/8 md:p-6">
-                                    <p className="text-[clamp(1.55rem,2.4vw,2.1rem)] font-medium leading-none tracking-[-0.035em] text-fg">{s.value}</p>
+                                    <p className="font-serif text-[clamp(1.65rem,2.5vw,2.2rem)] font-normal leading-none tracking-[-0.025em] text-fg">{s.value}</p>
                                     <p className="mt-3 text-[14px] leading-snug text-bone-2">{s.label}</p>
                                 </div>
                             ))}

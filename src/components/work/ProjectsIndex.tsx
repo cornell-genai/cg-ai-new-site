@@ -37,7 +37,7 @@ function SplitFeature({
             />
             <div className={cn("md:col-span-5 lg:col-span-4", reverse && "md:order-1")}>
                 <Meta post={post} />
-                <h2 className="mt-3 text-balance text-[clamp(1.75rem,2.8vw,2.5rem)] font-medium leading-[1.06] tracking-[-0.035em] text-fg transition-colors duration-200 group-hover:text-red">
+                <h2 className="mt-3 text-balance text-[clamp(1.85rem,2.9vw,2.6rem)] font-normal leading-[1.08] tracking-[-0.025em] text-fg transition-colors duration-200 group-hover:text-red">
                     {post.title}
                 </h2>
                 <p className="mt-3.5 text-[15.5px] leading-[1.55] text-bone-2">{post.dek}</p>
@@ -69,8 +69,8 @@ function Card({
                 <Meta post={post} />
                 <h3
                     className={cn(
-                        "mt-2.5 text-balance font-medium leading-[1.14] tracking-[-0.03em] text-fg transition-colors duration-200 group-hover:text-red",
-                        compact ? "text-[clamp(1.2rem,1.5vw,1.4rem)]" : "text-[clamp(1.4rem,2vw,1.8rem)]",
+                        "mt-2.5 text-balance font-normal leading-[1.15] tracking-[-0.022em] text-fg transition-colors duration-200 group-hover:text-red",
+                        compact ? "text-[clamp(1.28rem,1.6vw,1.5rem)]" : "text-[clamp(1.5rem,2.1vw,1.9rem)]",
                     )}
                 >
                     {post.title}

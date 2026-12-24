@@ -39,7 +39,7 @@ standard Next.js links without page wipes.
   keyboard focus, Escape, and background inertness.
 - `AsciiHover`: an ASCII layer over the campus photo (project banners) that reacts to the cursor.
 - `TeamShowcase`: the home page 3-photo kinetic expanding strip linking directly to `/team`.
-- `FooterField`: a mouse-responsive architectural vector-tick field behind the footer that rotates toward the cursor and ripples on click.
+- `FooterField`: a quiet Conway's Game of Life ASCII board behind the footer echoing the hero canvas; the cursor seeds hot red cells and clicks launch gliders.
 - `Mark`: the club logo, filling its box. `public/brand/logo.svg` is the single source (traced from
   the old site's raster `cgaiweb.svg`); `src/app/icon.svg` is the favicon version.
 

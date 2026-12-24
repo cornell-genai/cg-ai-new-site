@@ -42,7 +42,7 @@ export default function GetInvolvedPage() {
         <SubPage title="Get involved" banner={<Banner src="/brand/campus.webp" alt="Cornell campus in the fall" title="Get involved" />}>
             <section className="grid gap-8 md:grid-cols-2 md:gap-10">
                 <div>
-                    <h2 className="text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold tracking-[-0.035em] text-fg">Join the mailing list</h2>
+                    <h2 className="text-[clamp(1.75rem,2.8vw,2.4rem)] font-normal tracking-[-0.025em] text-fg">Join the mailing list</h2>
                     <p className="mt-4 text-[17px] leading-relaxed text-bone/65">
                         Applications for fall 2026 are closed. Join the mailing list and we&apos;ll email you when applications open, along with new project write-ups. We send a few emails each semester.
                     </p>
@@ -53,7 +53,7 @@ export default function GetInvolvedPage() {
             <div className="mt-20 grid grid-cols-1 gap-12 border-t border-bone/12 pt-20 md:grid-cols-2 md:gap-x-10 md:gap-y-0">
                 {WAYS.map((w) => (
                     <section key={w.title} className="md:row-span-3 md:grid md:grid-rows-subgrid">
-                        <h2 className="text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold tracking-[-0.035em] text-fg">{w.title}</h2>
+                        <h2 className="text-[clamp(1.75rem,2.8vw,2.4rem)] font-normal tracking-[-0.025em] text-fg">{w.title}</h2>
                         <p className="mt-4 text-[17px] leading-relaxed text-bone/65">{w.body}</p>
                         <a
                             href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(w.subject)}`}
@@ -66,14 +66,14 @@ export default function GetInvolvedPage() {
             </div>
 
             <section className="mt-20 border-t border-bone/12 pt-20">
-                <h2 className="text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold tracking-[-0.035em] text-fg">Join as a member</h2>
+                <h2 className="text-[clamp(1.75rem,2.8vw,2.4rem)] font-normal tracking-[-0.025em] text-fg">Join as a member</h2>
                 <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-bone/65">
                     We recruit at the start of each semester for two roles.
                 </p>
                 <div className="mt-10 grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-x-10 md:gap-y-0">
                     {ROLES.map((r) => (
                         <div key={r.title} className="md:row-span-4 md:grid md:grid-rows-subgrid">
-                            <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-fg">{r.title}</h3>
+                            <h3 className="text-[22px] font-normal tracking-[-0.02em] text-fg">{r.title}</h3>
                             <p className="mt-3 text-[16px] leading-relaxed text-bone/65">{r.body}</p>
                             <p className="mt-6 text-[12.5px] font-medium uppercase tracking-[0.08em] text-bone-2">What we look for</p>
                             <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] text-bone/75">

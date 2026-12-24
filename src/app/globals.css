@@ -8,16 +8,17 @@
   --color-red: #ef3b32;
   --color-fg: #ffffff; /* strongest text: headlines, hovers */
 
-  --font-sans: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "General Sans", ui-sans-serif, system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Light theme: same token names, so every utility flips with them. */
 :root[data-theme="light"] {
-  --color-night: #f7f7f5;
-  --color-night-2: #ececea;
+  --color-night: #f8f6f1;
+  --color-night-2: #ede9e0;
   --color-bone: #161514;
   --color-bone-2: #6b6760;
   --color-red: #d9261c;
@@ -51,7 +52,7 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-serif); text-wrap: balance; }
   h1, h2, h3, p, li, dd { overflow-wrap: break-word; }
   #main-content { scroll-margin-top: 6rem; }
   main:focus { outline: none; }

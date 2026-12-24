@@ -59,7 +59,7 @@ export default async function PostPage({ params }: Params) {
                             <span>{readMins} min read</span>
                         </div>
 
-                        <h1 className="mt-7 text-balance text-[clamp(2.4rem,5.2vw,4.45rem)] font-medium leading-[1.02] tracking-[-0.04em] text-fg">
+                        <h1 className="mt-7 text-balance text-[clamp(2.5rem,5.3vw,4.5rem)] font-normal leading-[1.04] tracking-[-0.028em] text-fg">
                             {post.title}
                         </h1>
                         <p className="mt-6 max-w-[44rem] text-[clamp(1.1rem,1.45vw,1.3rem)] leading-[1.5] text-bone/70">
@@ -109,7 +109,7 @@ export default async function PostPage({ params }: Params) {
                                 <p className="mt-5 text-[13px] font-medium text-bone-2">
                                     {p.partner} / {p.when}
                                 </p>
-                                <p className="mt-2 text-balance text-[22px] font-medium leading-tight tracking-[-0.025em] text-fg transition-colors duration-200 group-hover:text-red">
+                                <p className="mt-2 font-serif text-balance text-[23px] font-normal leading-tight tracking-[-0.02em] text-fg transition-colors duration-200 group-hover:text-red">
                                     {p.title}
                                 </p>
                             </Link>

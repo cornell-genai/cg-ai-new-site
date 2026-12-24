@@ -20,7 +20,7 @@ export default function SubPage({
                 <div className={`safe-gutters [--gutter:1.25rem] mx-auto min-h-svh max-w-[72rem] pb-28 md:[--gutter:2rem] ${banner ? "pt-14 md:pt-20" : "pt-36 md:pt-48"}`}>
                     {banner ? lede : (
                         <header className="flex flex-col gap-6 border-b border-bone/12 pb-10 md:flex-row md:items-end md:justify-between">
-                            <h1 className="text-balance text-[clamp(3.5rem,9vw,7.5rem)] font-medium leading-[0.85] tracking-[-0.055em]">{title}</h1>
+                            <h1 className="text-balance text-[clamp(3.5rem,9vw,7.5rem)] font-normal leading-[0.9] tracking-[-0.03em]">{title}</h1>
                             {lede}
                         </header>
                     )}

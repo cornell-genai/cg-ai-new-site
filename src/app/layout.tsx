@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Newsreader } from "next/font/google";
 import Nav from "@/components/Nav";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+});
 
 const DESCRIPTION = "Cornell students shipping AI: applied research, production systems for clients, and open source.";
 
@@ -26,12 +33,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={newsreader.variable} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link
           rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700&display=swap"
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

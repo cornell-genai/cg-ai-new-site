@@ -24,8 +24,8 @@ export default function Footer() {
 
             <div className="safe-gutters [--gutter:1.25rem] relative mx-auto max-w-[80rem] py-20 md:[--gutter:2rem] md:py-24">
                 <div className="grid gap-14 md:grid-cols-12 md:gap-8">
-                    <div className="md:col-span-5">
-                        <p className="text-[clamp(2rem,3.6vw,3rem)] font-medium leading-[1.04] tracking-[-0.038em] text-fg">
+                    <div className="md:col-span-5" data-footer-avoid>
+                        <p className="font-serif text-[clamp(2.2rem,3.8vw,3.25rem)] font-normal leading-[1.04] tracking-[-0.028em] text-fg">
                             Build with us.
                         </p>
                         <p className="mt-4 max-w-sm text-[16px] leading-[1.55] text-bone-2">
@@ -48,7 +48,7 @@ export default function Footer() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:col-span-7 md:pt-2">
-                        <nav aria-label="Site">
+                        <nav aria-label="Site" data-footer-avoid>
                             <p className="text-[12.5px] font-medium uppercase tracking-[0.07em] text-bone-2">Site</p>
                             <ul className="mt-4 space-y-2.5 text-[15.5px]">
                                 {SITE_LINKS.map((l) => (
@@ -61,7 +61,7 @@ export default function Footer() {
                             </ul>
                         </nav>
 
-                        <nav aria-label="Selected work">
+                        <nav aria-label="Selected work" data-footer-avoid>
                             <p className="text-[12.5px] font-medium uppercase tracking-[0.07em] text-bone-2">Selected work</p>
                             <ul className="mt-4 space-y-2.5 text-[15.5px]">
                                 {SELECTED_WORK.map((l) => (
@@ -74,7 +74,7 @@ export default function Footer() {
                             </ul>
                         </nav>
 
-                        <nav aria-label="Connect">
+                        <nav aria-label="Connect" data-footer-avoid>
                             <p className="text-[12.5px] font-medium uppercase tracking-[0.07em] text-bone-2">Connect</p>
                             <ul className="mt-4 space-y-2.5 text-[15.5px]">
                                 <li>
@@ -109,10 +109,10 @@ export default function Footer() {
                 </div>
 
                 <div className="mt-20 flex flex-wrap items-center justify-between gap-4 md:mt-24">
-                    <Link href="/" aria-label="Cornell Generative AI home" className="inline-flex min-h-11 items-center">
+                    <Link href="/" aria-label="Cornell Generative AI home" className="inline-flex min-h-11 items-center" data-footer-avoid>
                         <Lockup />
                     </Link>
-                    <p className="text-[14px] text-bone-2">
+                    <p className="text-[14px] text-bone-2" data-footer-avoid>
                         © {new Date().getFullYear()} Generative AI at Cornell - Ithaca, NY
                     </p>
                 </div>
