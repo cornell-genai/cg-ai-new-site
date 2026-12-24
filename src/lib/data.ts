@@ -8,8 +8,6 @@ export const GITHUB_URL = "https://github.com/cornell-genai";
  * set, the form opens a pre-filled email to CONTACT_EMAIL instead.
  */
 export const NEWSLETTER_URL = "";
-/** Member count shown on the home page. Set by hand: the roster below isn't complete. */
-export const MEMBER_COUNT = "40+";
 
 export type Team = "Board" | "Members" | "Business" | "Alumni";
 
@@ -80,6 +78,7 @@ const alumni: Member[] = [
 
 export const MEMBERS: Member[] = [...board, ...members, ...business, ...alumni];
 export const CURRENT_MEMBERS = MEMBERS.filter((m) => m.team !== "Alumni");
+export const MEMBER_COUNT = String(CURRENT_MEMBERS.length);
 export const TEAMS: Team[] = ["Board", "Members", "Business", "Alumni"];
 
 export type Project = {

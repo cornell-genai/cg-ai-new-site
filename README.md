@@ -38,7 +38,7 @@ standard Next.js links without page wipes.
 - `Nav`: standard Next.js links on desktop and a native modal dialog on mobile. The dialog handles
   keyboard focus, Escape, and background inertness.
 - `AsciiHover`: an ASCII layer over the campus photo (project banners) that reacts to the cursor.
-- `TeamShowcase`: the home page asymmetric 3-photo team triptych with click-to-focus switching and a link to `/team`.
+- `TeamShowcase`: the home page 3-photo kinetic expanding strip linking directly to `/team`.
 - `Glow`: the warm dot field in the footer. It can also spell out text (`text` prop).
 - `Mark`: the club logo, filling its box. `public/brand/logo.svg` is the single source (traced from
   the old site's raster `cgaiweb.svg`); `src/app/icon.svg` is the favicon version.
