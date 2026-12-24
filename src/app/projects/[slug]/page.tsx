@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import Plate from "@/components/work/Plate";
+import PostToc from "@/components/work/PostToc";
 import Blocks, { slugify } from "@/components/work/Blocks";
-import { KINDS, POSTS, SECTIONS } from "@/lib/work";
+import { KINDS, POSTS } from "@/lib/work";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -18,81 +19,79 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     return post ? { title: post.title, description: post.dek, openGraph: { images: [post.banner] } } : {};
 }
 
-const label = "font-mono text-[12px] uppercase tracking-[0.1em]";
+function estimateMinutes(post: (typeof POSTS)[number]) {
+    const words = post.body
+        .map((b) => {
+            if (typeof b === "string") return b;
+            if ("h" in b) return b.h;
+            if ("list" in b) return b.list.join(" ");
+            if ("rows" in b) return b.rows.map((r) => `${r.label} ${r.body}`).join(" ");
+            if ("quote" in b) return b.quote;
+            return "";
+        })
+        .join(" ")
+        .trim()
+        .split(/\s+/).length;
+    return Math.max(2, Math.round(words / 220));
+}
 
 export default async function PostPage({ params }: Params) {
     const { slug } = await params;
-    // "Keep reading" follows the Projects page order, section by section.
-    const ordered = SECTIONS.flatMap((s) => s.posts);
-    const i = ordered.findIndex((p) => p.slug === slug);
+    const i = POSTS.findIndex((p) => p.slug === slug);
     if (i < 0) notFound();
-    const post = ordered[i];
-    const next = [ordered[(i + 1) % ordered.length], ordered[(i + 2) % ordered.length]];
-    const sections = post.body.flatMap((b) => (typeof b === "object" && "h" in b ? [b.h] : []));
-    const facts = [
-        { k: post.kind === "client" ? "Partner" : "Type", v: post.kind === "client" ? post.partner : KINDS[post.kind].label },
-        { k: "Timeline", v: post.when },
-    ];
+    const post = POSTS[i];
+    const next = [POSTS[(i + 1) % POSTS.length], POSTS[(i + 2) % POSTS.length]];
+    const tocItems = post.body.flatMap((b) => (typeof b === "object" && "h" in b ? [{ id: slugify(b.h), title: b.h }] : []));
+    const readMins = estimateMinutes(post);
 
     return (
         <>
-            <main id="main-content" tabIndex={-1} className="safe-gutters [--gutter:1.25rem] mx-auto max-w-[80rem] pb-20 pt-32 md:[--gutter:2rem] md:pt-40">
+            <main id="main-content" tabIndex={-1} className="safe-gutters [--gutter:1.25rem] mx-auto max-w-[80rem] pb-16 pt-32 md:[--gutter:2rem] md:pt-40">
                 <article>
-                    <header>
-                        <nav aria-label="Breadcrumb" className={`${label} text-bone-2`}>
-                            <ol className="flex items-center">
-                                <li><Link href="/projects/" className="transition-colors hover:text-fg">Projects</Link></li>
-                                <li aria-hidden="true" className="mx-2">/</li>
-                                <li aria-current="page" className="text-bone/70">{post.partner}</li>
-                            </ol>
-                        </nav>
-                        <h1 className="mt-8 max-w-[60rem] text-balance text-[clamp(2.5rem,5.6vw,4.75rem)] font-medium leading-[1] tracking-[-0.045em] text-fg">{post.title}</h1>
-                        <p className="mt-7 max-w-[44rem] text-[clamp(1.1rem,1.5vw,1.3rem)] leading-[1.45] text-bone/65">{post.dek}</p>
+                    <header className="max-w-[60rem]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11.5px] uppercase tracking-[0.1em] text-bone-2">
+                            <Link href="/projects/" className="transition-colors hover:text-fg">Projects</Link>
+                            <span aria-hidden className="text-bone/30">/</span>
+                            <span className="inline-flex items-center gap-2 text-bone/80">
+                                <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: post.accent }} />
+                                {KINDS[post.kind].label}
+                            </span>
+                            <span aria-hidden className="text-bone/30">·</span>
+                            <span>{post.when}</span>
+                            <span aria-hidden className="text-bone/30">·</span>
+                            <span>{readMins} min read</span>
+                        </div>
 
-                        <dl className={`mt-12 grid grid-cols-1 border-t border-bone/10 ${facts.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-                            {facts.map((f) => (
-                                <div key={f.k} className="border-b border-bone/10 py-4 pr-4 sm:border-b-0">
-                                    <dt className={`${label} text-bone-2`}>{f.k}</dt>
-                                    <dd className="mt-1.5 text-[15px] text-fg first-letter:uppercase">{f.v}</dd>
-                                </div>
-                            ))}
-                        </dl>
+                        <h1 className="mt-7 text-balance text-[clamp(2.35rem,5.2vw,4.35rem)] font-medium leading-[1.02] tracking-[-0.045em] text-fg">
+                            {post.title}
+                        </h1>
+                        <p className="mt-6 max-w-[44rem] text-[clamp(1.08rem,1.45vw,1.28rem)] leading-[1.5] text-bone/68">
+                            {post.dek}
+                        </p>
                     </header>
 
-                    <Plate src={post.banner} eager className="mt-8 md:mt-10" />
+                    <Plate src={post.banner} eager className="mt-10 md:mt-12" />
 
-                    <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-12 md:gap-10">
+                    <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-12 md:gap-12">
                         <aside className="md:col-span-3">
-                            <div className="space-y-10">
-                                {sections.length > 0 && (
-                                    <nav aria-label="On this page">
-                                        {/* Native <details>: a real disclosure widget, so the contents list is reachable on mobile too, not just hidden. */}
-                                        <details open>
-                                            <summary className={`${label} min-h-11 cursor-pointer py-3 text-bone-2`}>On this page</summary>
-                                            <ul className="mt-4 space-y-2.5 text-[14px] leading-normal">
-                                                {sections.map((h) => (
-                                                    <li key={h}>
-                                                        <a href={`#${slugify(h)}`} className="block text-bone-2 transition-colors hover:text-fg">
-                                                            {h}
-                                                        </a>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </details>
-                                    </nav>
-                                )}
+                            <div className="space-y-9 md:sticky md:top-28">
+                                <PostToc items={tocItems} />
+
                                 <div>
-                                    <p className={`${label} text-bone-2`}>Built by</p>
-                                    <ul className="mt-4 space-y-1.5 text-[14px] text-bone/70">
+                                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-bone-2">Built by</p>
+                                    <ul className="mt-3 space-y-1.5 text-[14px] text-bone/75">
                                         {post.team.map((t) => <li key={t}>{t}</li>)}
                                     </ul>
                                 </div>
+
                                 {post.stack && post.stack.length > 0 && (
                                     <div>
-                                        <p className={`${label} text-bone-2`}>Stack</p>
-                                        <ul className="mt-4 flex flex-wrap gap-1.5">
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-bone-2">Stack</p>
+                                        <ul className="mt-3 flex flex-wrap gap-1.5">
                                             {post.stack.map((s) => (
-                                                <li key={s} className="rounded-[3px] border border-bone/12 px-2 py-1 font-mono text-[12px] text-bone/65">{s}</li>
+                                                <li key={s} className="rounded-md bg-night-2/80 px-2.5 py-1 font-mono text-[11.5px] text-bone/75 ring-1 ring-inset ring-bone/10">
+                                                    {s}
+                                                </li>
                                             ))}
                                         </ul>
                                     </div>
@@ -106,16 +105,21 @@ export default async function PostPage({ params }: Params) {
                     </div>
                 </article>
 
-                <section className="mt-32">
-                    <p className={`${label} text-bone-2`}>Keep reading</p>
-                    <div className="mt-8 grid gap-x-10 gap-y-14 md:grid-cols-2">
+                <section aria-label="Keep reading" className="mt-28 md:mt-36">
+                    <p className="font-mono text-[11.5px] uppercase tracking-[0.1em] text-bone-2">Keep reading</p>
+                    <div className="mt-7 grid gap-x-10 gap-y-14 md:grid-cols-2">
                         {next.map((p) => (
                             <Link key={p.slug} href={`/projects/${p.slug}/`} className="group block">
                                 <Plate src={p.banner} />
-                                <p className={`${label} mt-5 text-bone-2`}>
-                                    <span className="text-bone/75">{KINDS[p.kind].label}</span> · {p.when}
+                                <p className="mt-5 flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.09em] text-bone-2">
+                                    <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: p.accent }} />
+                                    <span className="text-bone/80">{KINDS[p.kind].label}</span>
+                                    <span aria-hidden className="text-bone/30">·</span>
+                                    <span>{p.when}</span>
                                 </p>
-                                <p className="mt-2 text-balance text-[22px] font-medium leading-tight tracking-[-0.02em] text-fg decoration-bone/30 decoration-1 underline-offset-[0.18em] group-hover:underline">{p.title}</p>
+                                <p className="mt-2.5 text-balance text-[21px] font-medium leading-tight tracking-[-0.025em] text-fg transition-colors duration-200 group-hover:text-red">
+                                    {p.title}
+                                </p>
                             </Link>
                         ))}
                     </div>
